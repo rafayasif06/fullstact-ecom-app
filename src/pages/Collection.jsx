@@ -16,11 +16,41 @@ const subcategories = [
 ];
 
 const Collection = () => {
-  const [Category, setCategory] = useState(["men"]);
-  const [subcategory, setSubcategory] = useState();
+  const [category, setCategory] = useState([]);
+  const [subcategory, setSubcategory] = useState([]);
 
   const { products } = useContext(ShopContext);
   const [collection, setCollection] = useState([]);
+
+  const toggleCategories = (e) => {
+    if (category.includes(e.target.value)) {
+      setCategory((prev) => prev.filter((item) => item !== e.target.value));
+    } else setCategory((prev) => [...prev, e.target.value]);
+  };
+  const toggleSubcategories = (e) => {
+    if (subcategory.includes(e.target.value)) {
+      setSubcategory((prev) => prev.filter((item) => item !== e.target.value));
+    } else setSubcategory((prev) => [...prev, e.target.value]);
+  };
+
+  const applyFilter = () => {
+    let productCopy = products.slice();
+    if (category.length > 0) {
+      productCopy = productCopy.filter((item) =>
+        category.includes(item.category),
+      );
+    }
+    if (subcategory.length > 0) {
+      productCopy = productCopy.filter((item) =>
+        subcategory.includes(item.subCategory),
+      );
+    }
+    setCollection(productCopy);
+  };
+
+  useEffect(() => {
+    applyFilter();
+  }, [category, subcategory]);
 
   useEffect(() => {
     setCollection(products.slice(0, 20));
@@ -42,38 +72,39 @@ const Collection = () => {
                   key={item.category}
                   className=" flex items-center justify-center gap-x-3 "
                 >
-                  <button
-                    className=""
-                    onClick={() => setCategory(item.category)}
-                  >
-                    {/* { console.log(category)} */}
-                    <input type="checkbox" className="w-4 h-4 " />
-                  </button>
+                  <input
+                    value={item.category}
+                    onChange={toggleCategories}
+                    type="checkbox"
+                    className={"w-4 h-4 "}
+                  />
+
                   <p>{item.category}</p>
                 </li>
               ))}
             </ul>
           </div>
           {/* Subategories */}
-          {/* <div className="mt-6 border p-3 rounded border-white/40">
+          <div className="mt-6 border p-3 rounded border-white/40">
             <span className="text-xl">SUBCATEGORIES</span>
             <ul className="flex flex-col justify-center items-start gap-y-2 mt-3">
-              {subcategories.map((subcategory) => (
+              {subcategories.map((item) => (
                 <li
-                  key={subcategory}
+                  key={item.subcategory}
                   className=" flex items-center justify-center gap-x-3 "
                 >
-                  <button
-                    className="  "
-                    onClick={() => setSubcategory(subcategory)}
-                  >
-                    <input type="checkbox" className="w-4 h-4 " />
-                  </button>
-                  <p>{subcategory.subcategory}</p>
+                  <input
+                    value={item.subcategory}
+                    onChange={toggleSubcategories}
+                    type="checkbox"
+                    className={"w-4 h-4 "}
+                  />
+
+                  <p>{item.subcategory}</p>
                 </li>
               ))}
             </ul>
-          </div> */}
+          </div>
         </div>
 
         {/* Right---------------- */}
